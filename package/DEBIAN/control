@@ -1,6 +1,6 @@
 Package: dev.px86.encore-lite
 Name: Encore Lite 简体中文整合版
-Version: 0.4.12-zh.2
+Version: 0.4.12
 Architecture: iphoneos-arm64e
 Section: Tweaks
 Maintainer: px86 <68357832+px86-dev@users.noreply.github.com>
