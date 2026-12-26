@@ -1,14 +1,8 @@
 #!/bin/sh
-# 从上游 deb 重建「简体中文整合版」deb
+# 以上游 deb 为基础重新打包（只换元数据与维护脚本，不动主体文件）
 #
 # 用法：
 #   ./scripts/build-deb.sh /path/to/dev.px86.encore-lite_0.4.12-ios17.1_iphoneos-arm64e.deb
-#
-# 做四件事：
-#   1. 解包上游 deb，保留全部主体文件（应用、dylib、守护进程、encore-patch 等）
-#   2. 用 package/DEBIAN 替换维护脚本与 control
-#   3. 放入重新编译的汉化 EncoreLiteZh.dylib + plist，重算 md5sums
-#   4. 分别以 iphoneos-arm64 / iphoneos-arm64e 各打一个包
 #
 # 关于架构：上游主体二进制全部是 arm64（CPU subtype 0），不是 arm64e。
 # iOS 17 只跑在 A12 及以后设备上，arm64 代码在 arm64e 设备上照常运行；
@@ -17,30 +11,12 @@
 set -e
 BASE_DEB="${1:?用法: $0 <上游 deb 路径>}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DYLIB="${DYLIB:-$ROOT/out/EncoreLiteZh.dylib}"
 WORK="$ROOT/.build"
 ARCHS="${ARCH:-iphoneos-arm64 iphoneos-arm64e}"
-
-[ -f "$DYLIB" ] || { echo "找不到汉化 dylib：$DYLIB（先运行 src/build.sh）"; exit 1; }
 
 rm -rf "$WORK"; mkdir -p "$WORK/pkg"
 dpkg-deb -x "$BASE_DEB" "$WORK/pkg"
 cp -a "$ROOT/package/DEBIAN" "$WORK/pkg/DEBIAN"
-
-DL="$WORK/pkg/Library/MobileSubstrate/DynamicLibraries"
-mkdir -p "$DL"
-cp "$DYLIB" "$DL/EncoreLiteZh.dylib"
-cat > "$DL/EncoreLiteZh.plist" <<'PLIST'
-{
-    Filter = {
-        Bundles = (
-            "dev.px86.encorelite",
-            "com.apple.AppStore",
-            "com.apple.springboard"
-        );
-    };
-}
-PLIST
 
 chmod 755 "$WORK"/pkg/Applications/EncoreLite.app/EncoreLite \
           "$WORK"/pkg/usr/bin/encore-patch \
