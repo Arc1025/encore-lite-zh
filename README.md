@@ -1,4 +1,4 @@
-# Encore Lite 简体中文整合版
+# Encore Lite (iOS 17) · 简体中文整合版
 
 把 [px86](https://github.com/px86-dev/Encore-Lite) 的 **Encore Lite (iOS 17)** 与「多鸦」的简体中文补丁合并成一个包，并重写了汉化层：不再依赖 substrate，按 iOS 17 版真实文案重建对照表，修好了「装了汉化还是英文」的问题。
 
@@ -17,9 +17,17 @@ src/
   build.sh          zig 交叉编译脚本
   iosfix.py         把 LC_BUILD_VERSION 改成 iOS 并按页重算签名哈希
 package/DEBIAN/     control / preinst / postinst / prerm / postrm
+scripts/build-deb.sh 从上游 deb + 新 dylib 合成整合包
 ```
 
-主体插件本身（`Applications/EncoreLite.app`、各 dylib、`encore-patch`）是上游的二进制，体积大且不属于本仓库，所以这里只放汉化层源码与包元数据；成品 deb 见发布附件。
+主体插件本身（`Applications/EncoreLite.app`、各 dylib、`encore-patch`）是上游的二进制，体积大且不属于本仓库，所以这里只放汉化层源码与包元数据。
+
+成品 deb 的获取方式：下载 Releases 里的附件；若 Releases 暂时为空，本地先跑 `src/build.sh` 编出 dylib，再用 `scripts/build-deb.sh` 以你手上的上游 deb 重建，然后把结果传上去：
+
+```sh
+gh release create v0.4.12 out/dev.px86.encore-lite_0.4.12_iphoneos-arm64e.deb \
+  --title "0.4.12 · 简体中文整合版" --notes "合并原版插件与汉化补丁，修复汉化无效。"
+```
 
 ## 为什么旧的汉化无效
 
@@ -49,13 +57,14 @@ cd src && ./build.sh          # 产出 out/EncoreLiteZh.dylib（platform=iOS，m
 
 zig 的 `-target aarch64-ios` 会崩溃，所以先用 `aarch64-macos` 出 dylib，再由 `iosfix.py` 把 `LC_BUILD_VERSION` 改成 iOS 并按页重算 CodeDirectory 哈希。
 
-打包：把 dylib 放进 `Library/MobileSubstrate/DynamicLibraries/`，连同上游 data 目录与 `package/DEBIAN/` 一起 `dpkg-deb --build --root-owner-group -Zxz`。
+打包：`./scripts/build-deb.sh /path/to/dev.px86.encore-lite_0.4.12-ios17.1_iphoneos-arm64e.deb`，它会解包上游 deb、替换 `package/DEBIAN`、放入新 dylib 与 plist、重算 md5sums 后输出整合包。
 
 ## 包信息
 
 | 项 | 值 |
 | --- | --- |
 | Package | `dev.px86.encore-lite`（保留上游 ID，控制应用靠它读 dpkg 状态显示版本） |
+| Name | `Encore Lite (iOS 17)` |
 | Version | `0.4.12`（去掉 `-ios17.1` 后缀；低于原版 0.4.12-ios17.1，装的时候选“仍然安装”） |
 | Architecture | `iphoneos-arm64e` |
 | Depends | `firmware (>= 17.0)`, `firmware (<< 18.0)`, `ellekit`, AppSync Unified 任一, `ldid`, `launchctl` |
