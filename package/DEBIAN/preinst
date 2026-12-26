@@ -4,5 +4,5 @@ PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 case "$(uname -r)" in
 23.*) exit 0 ;;
 esac
-echo "This Encore Lite build needs iOS 17 (Darwin 23)." >&2
+echo "This Encore Lite build needs iOS 17.x (Darwin 23), including iOS 17.3.1." >&2
 exit 1
