@@ -4,7 +4,7 @@ Version: 0.4.12
 Architecture: iphoneos-arm64
 Section: Tweaks
 Maintainer: px86 <68357832+px86-dev@users.noreply.github.com>
-Author: px86 / 多鸦
+Author: px86
 Depends: firmware (>= 17.0), firmware (<< 18.0), ellekit, ai.akemi.appsyncunified | xyz.cypwn.appsyncunified | net.angelxwind.appsyncunified | com.dao.appsyncunified, ldid, launchctl
 Conflicts: dev.duoya.encorelite-zh
 Replaces: dev.duoya.encorelite-zh
