@@ -1,0 +1,8 @@
+#!/bin/sh
+# iOS 17 (Darwin 23). The version is checked here too: some package managers install without looking at "firmware".
+PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+case "$(uname -r)" in
+23.*) exit 0 ;;
+esac
+echo "This Encore Lite build needs iOS 17 (Darwin 23)." >&2
+exit 1
